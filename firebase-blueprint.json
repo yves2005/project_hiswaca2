@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing roles, certifications, and statuses.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "coordinator", "supervisor", "field_investigator"] },
+        "teamId": { "type": "string" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["online", "offline", "busy"] },
+        "avatarUrl": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "lastActive": { "type": "string" },
+        "isCertified": { "type": "boolean" },
+        "certificationScore": { "type": "number" },
+        "certifiedAt": { "type": "string" },
+        "bio": { "type": "string" }
+      },
+      "required": ["uid", "email", "firstName", "lastName", "role", "teamId", "phone", "location", "status", "avatarUrl", "createdAt", "lastActive"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "A discussion channel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "isPrivate": { "type": "boolean" },
+        "allowedRoles": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "description", "isPrivate", "allowedRoles", "createdBy", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A message sent in a channel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "channelId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatar": { "type": "string" },
+        "content": { "type": "string" },
+        "attachments": { "type": "array" },
+        "reactions": { "type": "array" },
+        "parentId": { "type": "string" },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "channelId", "senderId", "senderName", "senderAvatar", "content", "attachments", "reactions", "isPinned", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official institutional announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "attachments": { "type": "array" },
+        "isPinned": { "type": "boolean" },
+        "expiresAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "category": { "type": "string", "enum": ["general", "security", "methodology", "technical"] },
+        "language": { "type": "string", "enum": ["fr", "en", "pt"] },
+        "acknowledgedBy": { "type": "array" }
+      },
+      "required": ["id", "title", "content", "authorId", "authorName", "authorAvatar", "attachments", "isPinned", "createdAt"]
+    },
+    "DocumentMeta": {
+      "title": "DocumentMeta",
+      "description": "Document metadata for files uploaded to the resource library.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "fileSize": { "type": "number" },
+        "fileType": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "teamId": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "commentsCount": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "fileUrl", "fileSize", "fileType", "authorId", "authorName", "teamId", "createdAt", "commentsCount"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Events in the HISWACA coordination calendar.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "location": { "type": "string" },
+        "participants": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "startDate", "endDate", "location", "participants", "createdBy", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit logs of operations performed on the app.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userRole": { "type": "string", "enum": ["admin", "coordinator", "supervisor", "field_investigator"] },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "userName", "userRole", "action", "details", "createdAt"]
+    },
+    "SurveyRecord": {
+      "title": "SurveyRecord",
+      "description": "A field survey questionnaire sheet record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "district": { "type": "string" },
+        "zone": { "type": "string", "enum": ["Nord", "Sud", "Est", "Ouest"] },
+        "investigatorId": { "type": "string" },
+        "investigatorName": { "type": "string" },
+        "householdsTargeted": { "type": "number" },
+        "householdsSurveyed": { "type": "number" },
+        "refusalsCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "validated", "rejected"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "district", "zone", "investigatorId", "investigatorName", "householdsTargeted", "householdsSurveyed", "refusalsCount", "status", "createdAt"]
+    },
+    "DocumentComment": {
+      "title": "DocumentComment",
+      "description": "A comment left by a user on a shared document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "docId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "docId", "authorId", "authorName", "authorAvatar", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Users of the platform."
+    },
+    "channels/{channelId}": {
+      "schema": "Channel",
+      "description": "Channels of discussion."
+    },
+    "messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages posted in channels."
+    },
+    "announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Official institutional announcements."
+    },
+    "documents/{documentId}": {
+      "schema": "DocumentMeta",
+      "description": "Metadata for files in the resource library."
+    },
+    "document_comments/{commentId}": {
+      "schema": "DocumentComment",
+      "description": "Comments on shared documents."
+    },
+    "events/{eventId}": {
+      "schema": "CalendarEvent",
+      "description": "Calendar events for regional coordination."
+    },
+    "activity_logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Platform audit activity logs."
+    },
+    "surveys/{surveyId}": {
+      "schema": "SurveyRecord",
+      "description": "Household survey questionnaires logged."
+    }
+  }
+}

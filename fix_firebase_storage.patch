@@ -1,0 +1,31 @@
+--- src/services/firebase.ts
++++ src/services/firebase.ts
+@@ -2,6 +2,7 @@
+ import { getAuth, Auth } from "firebase/auth";
+ import { getFirestore, Firestore, setLogLevel } from "firebase/firestore";
++import { getStorage, FirebaseStorage } from "firebase/storage";
+ import firebaseAppletConfig from "../../firebase-applet-config.json";
+ 
+ const firebaseConfig = {
+@@ -19,6 +20,7 @@
+ let app;
+ let auth: Auth | null = null;
+ let db: Firestore | null = null;
++let storage: FirebaseStorage | null = null;
+ 
+ if (hasFirebaseConfig) {
+   try {
+@@ -33,6 +35,7 @@
+     } else {
+       db = getFirestore(app);
+     }
++    storage = getStorage(app);
+     setLogLevel("silent");
+     console.log("Firebase initialisé avec succès !");
+   } catch (error) {
+@@ -43,4 +46,4 @@
+   );
+ }
+ 
+-export { app, auth, db, hasFirebaseConfig };
++export { app, auth, db, storage, hasFirebaseConfig };

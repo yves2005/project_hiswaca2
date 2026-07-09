@@ -1,0 +1,17 @@
+--- src/services/firebase.ts
++++ src/services/firebase.ts
+@@ -2,6 +2,7 @@
+ import { getAuth, Auth } from "firebase/auth";
+-import { getFirestore, Firestore } from "firebase/firestore";
++import { getFirestore, Firestore, setLogLevel } from "firebase/firestore";
+ import firebaseAppletConfig from "../../firebase-applet-config.json";
+ 
+ const firebaseConfig = {
+@@ -34,6 +35,7 @@
+     if (dbId) {
+       db = getFirestore(app, dbId);
+     } else {
+       db = getFirestore(app);
+     }
++    setLogLevel("silent");
+     console.log("Firebase initialisé avec succès !");

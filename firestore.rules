@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- GLOBAL DEBUG OPEN RULES ---
+    match /{document=**} {
+      allow read, write: if true;
+    }
+
+    // --- REUSABLE SECURITY PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function hasUserDoc() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'tchapwouo2005@gmail.com' || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+    function isCoordinator() {
+      return isSignedIn() && (
+        request.auth.token.email == 'tchapwouo2005@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coordinator' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        ))
+      );
+    }
+    function isSupervisor() {
+      return isSignedIn() && (
+        request.auth.token.email == 'tchapwouo2005@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'supervisor' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coordinator' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        ))
+      );
+    }
+
+    // --- OTHER COLLECTIONS ---
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isUser(userId) && (!('role' in request.resource.data) || request.resource.data.role == 'field_investigator' || isAdmin());
+      allow update: if isUser(userId) && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role || isAdmin());
+      allow delete: if isAdmin();
+    }
+    match /channels/{channelId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isCoordinator() || isAdmin();
+    }
+    match /messages/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && (resource.data.senderId == request.auth.uid || isAdmin());
+    }
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow create: if isCoordinator() || isAdmin();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+    }
+    match /events/{eventId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSupervisor() || isCoordinator() || isAdmin();
+    }
+    match /activity_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+    match /surveys/{surveyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSupervisor() || isCoordinator() || isAdmin();
+      allow delete: if isAdmin();
+    }
+    match /typing_status/{statusId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+  }
+}
